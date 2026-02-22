@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>厚木IC・海沿い経由ルートマップ</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+    
+    <style>
+        body { margin: 0; padding: 0; }
+        /* 地図の表示領域を画面全体に設定 */
+        #map { height: 100vh; width: 100%; }
+        /* 案内ボックスのスタイル */
+        .info-box {
+            padding: 10px;
+            background: white;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            border-radius: 5px;
+            max-width: 300px;
+            font-size: 14px;
+        }
+        .info-box h4 { margin: 5px 0; }
+        .important { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+     crossorigin=""></script>
+
+    <script>
+        // --- 1. 地図の初期化 ---
+        // 中心点をルートの中間付近（湘南・西湘あたり）に設定
+        const map = L.map('map').setView([35.35, 139.35], 10);
+
+        // --- 2. 地理院地図タイルの読み込み ---
+        L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', {
+            maxZoom: 18,
+            attribution: "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank'>地理院タイル</a>"
+        }).addTo(map);
+
+
+        // --- 3. ルートとポイントの定義（修正版） ---
+        // 写真と指示に基づく主要な通過点の概略座標
+        const routePoints = [
+            { name: "出発：神奈川区馬場周辺", lat: 35.497, lng: 139.645 },
+            { name: "K7 馬場入口", lat: 35.511, lng: 139.663 },
+            { name: "横浜青葉IC (東名合流)", lat: 35.558, lng: 139.541 },
+            { name: "<span class='important'>厚木IC (東名を降りる)</span>", lat: 35.421, lng: 139.363 },
+            // 厚木ICから一般道を経て西湘バイパスへの接続（概略）
+            { name: "西湘バイパス 大磯東IC付近(入口想定)", lat: 35.316, lng: 139.324 },
+            { name: "西湘バイパス 早川IC (写真の地点)", lat: 35.237, lng: 139.148 },
+            { name: "国道135号 (接続区間)", lat: 35.215, lng: 139.139 },
+            { name: "<span class='important'>熱海ビーチライン 門川入口</span>", lat: 35.119, lng: 139.083 },
+            { name: "熱海ビーチライン 終点付近", lat: 35.101, lng: 139.077 },
+            // 国道135号を南下
+            { name: "伊東市街地 (国道135号)", lat: 34.975, lng: 139.092 },
+            { name: "目的地：海女の小屋 海上亭", lat: 34.9452, lng: 139.1348 }
+        ];
+
+        // 緯度経度だけの配列を作成
+        const latLngs = routePoints.map(point => [point.lat, point.lng]);
+
+        // --- 4. ルート（ポリライン）の描画 ---
+        const routeLine = L.polyline(latLngs, {
+            color: 'red', // 海沿いルートなので赤色に変更
+            weight: 6,
+            opacity: 0.7,
+            dashArray: '10, 10'
+        }).addTo(map);
+
+        // 地図の表示範囲を調整
+        map.fitBounds(routeLine.getBounds(), { padding: [50, 50] });
+
+
+        // --- 5. マーカーの設置 ---
+        routePoints.forEach((point, index) => {
+            const marker = L.marker([point.lat, point.lng]).addTo(map);
+            // ポップアップ内のHTMLタグも有効になる
+            marker.bindPopup(`${index + 1}. ${point.name}`);
+            
+            // 重要な分岐点（厚木ICとビーチライン入口）のポップアップを最初から開く
+            if (point.name.includes('important')) {
+                marker.openPopup();
+            }
+        });
+
+        // --- 6. 案内情報の更新 ---
+        const infoControl = L.control({position: 'topright'});
+        infoControl.onAdd = function (map) {
+            const div = L.DomUtil.create('div', 'info-box');
+            div.innerHTML = `
+                <h4>ルート案内(写真に基づく)</h4>
+                <p>馬場(K7)→東名→<b>厚木IC(降りる)</b><br>→一般道→<b>西湘バイパス</b><br>→早川IC→R135→<b>熱海ビーチライン</b></p>
+                <hr>
+                <p class="important">※厚木ICで東名を降りる点に注意！</p>
+                <p>※この線は主要地点を結んだ概略です。実際の道路形状とは異なります。</p>
+            `;
+            return div;
+        };
+        infoControl.addTo(map);
+
+    </script>
+</body>
+</html>
