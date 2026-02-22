@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>厚木IC・海沿い経由ルートマップ</title>
+
+<!-- Leaflet CSS -->
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+  }
+  #map {
+    width: 100%;
+    height: 100%;
+  }
+</style>
+</head>
+
+<body>
+<div id="map"></div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+// 地図の初期化（厚木IC付近を中心）
+const map = L.map('map').setView([35.442, 139.364], 10);
+
+// 地理院タイル
+L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', {
+  attribution: '地理院タイル'
+}).addTo(map);
+
+// ルート座標（例：あなたのページの内容を元に主要地点を結ぶ）
+const route = [
+  [35.476, 139.516], // 馬場(K7) 付近
+  [35.442, 139.364], // 厚木IC
+  [35.250, 139.159], // 早川IC
+  [35.095, 139.075], // 熱海ビーチライン付近
+  [35.024, 139.103]  // 海女の小屋 海上亭
+];
+
+// polyline でルート描画
+L.polyline(route, {
+  color: 'red',
+  weight: 4
+}).addTo(map);
+
+// 主要地点にマーカー
+const labels = [
+  "馬場(K7)",
+  "厚木IC（東名を降りる）",
+  "早川IC",
+  "熱海ビーチライン",
+  "海女の小屋 海上亭（目的地）"
+];
+
+route.forEach((pos, i) => {
+  L.marker(pos).addTo(map).bindPopup(labels[i]);
+});
+</script>
+
+</body>
+</html>
